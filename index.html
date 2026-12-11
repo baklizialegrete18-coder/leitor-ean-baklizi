@@ -9,9 +9,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -28,15 +26,8 @@ header {
   border-bottom: 5px solid #d9272e;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-
-header p {
-  margin: 7px 0 0;
-  font-size: 14px;
-}
+header h1 { margin: 0; font-size: 24px; }
+header p { margin: 7px 0 0; font-size: 14px; }
 
 .container {
   width: 100%;
@@ -97,25 +88,10 @@ button:disabled {
   margin-top: 17px;
 }
 
-.btn-vermelho {
-  background: #c92730;
-  color: white;
-}
-
-.btn-cinza {
-  background: #64748b;
-  color: white;
-}
-
-.btn-verde {
-  background: #16834a;
-  color: white;
-}
-
-.btn-secundario {
-  background: #e7edf5;
-  color: #164b85;
-}
+.btn-vermelho { background: #c92730; color: white; }
+.btn-cinza { background: #64748b; color: white; }
+.btn-verde { background: #16834a; color: white; }
+.btn-secundario { background: #e7edf5; color: #164b85; }
 
 .linha-botoes {
   display: flex;
@@ -123,18 +99,14 @@ button:disabled {
   margin-top: 12px;
 }
 
-.linha-botoes button {
-  flex: 1;
-}
+.linha-botoes button { flex: 1; }
 
 #leitor {
   width: 100%;
   margin-top: 12px;
 }
 
-#leitor video {
-  border-radius: 8px;
-}
+#leitor video { border-radius: 8px; }
 
 .info-produto {
   background: #edf5ff;
@@ -159,24 +131,10 @@ button:disabled {
   line-height: 1.5;
 }
 
-.sucesso {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.erro {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.aviso {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.oculto {
-  display: none !important;
-}
+.sucesso { background: #dcfce7; color: #166534; }
+.erro { background: #fee2e2; color: #991b1b; }
+.aviso { background: #fef3c7; color: #92400e; }
+.oculto { display: none !important; }
 
 .usuario-topo {
   font-size: 13px;
@@ -203,13 +161,8 @@ button:disabled {
   font-size: 14px;
 }
 
-.registro strong {
-  color: #164b85;
-}
-
-.registro p {
-  margin: 5px 0;
-}
+.registro strong { color: #164b85; }
+.registro p { margin: 5px 0; }
 
 #estadoConexao {
   text-align: center;
@@ -226,13 +179,8 @@ footer {
 }
 
 @media (max-width: 420px) {
-  header h1 {
-    font-size: 20px;
-  }
-
-  .card {
-    padding: 15px;
-  }
+  header h1 { font-size: 20px; }
+  .card { padding: 15px; }
 }
 </style>
 </head>
@@ -246,8 +194,6 @@ footer {
 </header>
 
 <div class="container">
-
-  <!-- LOGIN -->
 
   <section id="telaLogin" class="card">
     <h2>ACESSO AO SISTEMA</h2>
@@ -266,8 +212,6 @@ footer {
     <div id="estadoConexao">Conectando ao sistema...</div>
   </section>
 
-  <!-- SISTEMA -->
-
   <section id="telaSistema" class="oculto">
 
     <div class="menu">
@@ -279,12 +223,8 @@ footer {
         ADMINISTRAÇÃO
       </button>
 
-      <button class="btn-vermelho" onclick="sair()">
-        SAIR
-      </button>
+      <button class="btn-vermelho" onclick="sair()">SAIR</button>
     </div>
-
-    <!-- REGISTRO -->
 
     <div id="abaRegistro" class="card">
       <h2>REGISTRAR PRODUTO</h2>
@@ -324,8 +264,6 @@ footer {
       <div id="mensagemRegistro" class="mensagem"></div>
     </div>
 
-    <!-- ADMINISTRAÇÃO -->
-
     <div id="abaAdmin" class="oculto">
 
       <div class="card">
@@ -364,16 +302,12 @@ footer {
       </div>
 
     </div>
-
   </section>
-
 </div>
 
 <footer>
   SUPERMERCADO BAKLIZI | CONTROLE INTERNO
 </footer>
-
-<!-- PONTE DE COMUNICAÇÃO -->
 
 <iframe
   id="bridgeFrame"
@@ -397,6 +331,8 @@ let tokenSessao = null;
 let leitor = null;
 let produtoAtual = null;
 let chamadasPendentes = {};
+let tentativasConexao = 0;
+let intervaloConexao = null;
 
 // ==================================================
 // COMUNICAÇÃO COM APPS SCRIPT
@@ -407,11 +343,15 @@ window.addEventListener('message', function(evento) {
   if (evento.source !== bridgeFrame.contentWindow) return;
 
   const dados = evento.data;
-
   if (!dados) return;
 
   if (dados.tipo === 'BAKLIZI_BRIDGE_PRONTA') {
     bridgePronta = true;
+
+    if (intervaloConexao) {
+      clearInterval(intervaloConexao);
+      intervaloConexao = null;
+    }
 
     document.getElementById('estadoConexao').textContent =
       'Sistema conectado. Faça seu login.';
@@ -432,6 +372,33 @@ window.addEventListener('message', function(evento) {
     chamada.reject(new Error(dados.mensagem || 'Erro na operação.'));
   }
 });
+
+// Envia perguntas repetidas à ponte até receber confirmação.
+function verificarConexao() {
+  if (bridgePronta) return;
+
+  if (!bridgeFrame.contentWindow) return;
+
+  tentativasConexao++;
+
+  bridgeFrame.contentWindow.postMessage({
+    tipo: 'BAKLIZI_BRIDGE_PING'
+  }, '*');
+
+  if (tentativasConexao >= 30) {
+    document.getElementById('estadoConexao').textContent =
+      'Não foi possível conectar. Atualize a página e tente novamente.';
+  }
+}
+
+bridgeFrame.addEventListener('load', function() {
+  verificarConexao();
+});
+
+intervaloConexao = setInterval(verificarConexao, 1000);
+
+// Também tenta imediatamente, caso o iframe já tenha carregado.
+verificarConexao();
 
 function chamarAPI(acao, argumentos) {
 
@@ -462,7 +429,6 @@ function chamarAPI(acao, argumentos) {
       acao: acao,
       argumentos: argumentos || []
     }, '*');
-
   });
 }
 
@@ -472,15 +438,13 @@ function chamarAPI(acao, argumentos) {
 
 function mostrarMensagem(id, texto, tipo) {
   const elemento = document.getElementById(id);
-
   elemento.textContent = texto;
   elemento.className = 'mensagem ' + tipo;
   elemento.style.display = 'block';
 }
 
 function esconderMensagem(id) {
-  const elemento = document.getElementById(id);
-  elemento.style.display = 'none';
+  document.getElementById(id).style.display = 'none';
 }
 
 // ==================================================
@@ -504,7 +468,6 @@ async function fazerLogin() {
   botao.textContent = 'AGUARDE...';
 
   try {
-
     const resposta = await chamarAPI('login', [login, senha]);
 
     if (!resposta.sucesso) {
@@ -572,9 +535,7 @@ async function consultarProduto() {
   }
 
   try {
-
     produtoAtual = null;
-
     document.getElementById('produtoEncontrado').style.display = 'none';
 
     const produto = await chamarAPI(
@@ -616,7 +577,6 @@ async function consultarProduto() {
 async function abrirLeitor() {
 
   const area = document.getElementById('leitor');
-
   area.classList.remove('oculto');
 
   if (leitor) {
@@ -638,7 +598,6 @@ async function abrirLeitor() {
   leitor = new Html5Qrcode('leitor');
 
   try {
-
     await leitor.start(
       { facingMode: 'environment' },
       {
@@ -653,25 +612,19 @@ async function abrirLeitor() {
         ]
       },
       async function(codigo) {
-
         document.getElementById('ean').value = codigo;
-
         await pararLeitor();
-
         consultarProduto();
-
       },
       function() {}
     );
 
   } catch (erro) {
-
     mostrarMensagem(
       'mensagemRegistro',
       'Não foi possível abrir a câmera. Verifique a permissão do navegador.',
       'erro'
     );
-
   }
 }
 
@@ -720,7 +673,6 @@ async function registrarProduto() {
   }
 
   try {
-
     const resposta = await chamarAPI(
       'registrarValidade',
       [
@@ -734,17 +686,12 @@ async function registrarProduto() {
       ]
     );
 
-    mostrarMensagem(
-      'mensagemRegistro',
-      resposta.mensagem,
-      'sucesso'
-    );
+    mostrarMensagem('mensagemRegistro', resposta.mensagem, 'sucesso');
 
     document.getElementById('ean').value = '';
     document.getElementById('quantidade').value = '';
     document.getElementById('dataVencimento').value = '';
     document.getElementById('local').value = '';
-
     document.getElementById('produtoEncontrado').style.display = 'none';
 
     produtoAtual = null;
@@ -779,17 +726,12 @@ async function cadastrarColaborador() {
   }
 
   try {
-
     const resposta = await chamarAPI(
       'cadastrarUsuario',
       [tokenSessao, dados]
     );
 
-    mostrarMensagem(
-      'mensagemUsuario',
-      resposta.mensagem,
-      'sucesso'
-    );
+    mostrarMensagem('mensagemUsuario', resposta.mensagem, 'sucesso');
 
     document.getElementById('novoNome').value = '';
     document.getElementById('novoLogin').value = '';
@@ -807,11 +749,9 @@ async function cadastrarColaborador() {
 async function carregarRegistros() {
 
   const lista = document.getElementById('listaRegistros');
-
   lista.innerHTML = '<p>Carregando registros...</p>';
 
   try {
-
     const registros = await chamarAPI(
       'listarRegistros',
       [tokenSessao]
@@ -829,7 +769,9 @@ async function carregarRegistros() {
       const bloco = document.createElement('div');
       bloco.className = 'registro';
 
-      const vencimento = item.dataVencimento.split('-').reverse().join('/');
+      const vencimento = item.dataVencimento
+        ? item.dataVencimento.split('-').reverse().join('/')
+        : 'Não informado';
 
       const titulo = document.createElement('strong');
       titulo.textContent = item.descricao;
@@ -851,7 +793,6 @@ async function carregarRegistros() {
 
       bloco.append(titulo, p1, p2, p3, p4, p5);
       lista.appendChild(bloco);
-
     });
 
   } catch (erro) {
@@ -880,9 +821,7 @@ async function sair() {
   document.getElementById('usuarioTopo').textContent = '';
   document.getElementById('login').value = '';
   document.getElementById('senha').value = '';
-
   document.getElementById('btnAdmin').classList.add('oculto');
-
 }
 
 // ==================================================
@@ -898,6 +837,5 @@ document.getElementById('senha').addEventListener('keydown', function(evento) {
 });
 
 </script>
-
 </body>
 </html>
