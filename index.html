@@ -2,453 +2,902 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brigada da Validade - Baklizi</title>
 
-  <title>Leitor EAN Baklizi</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+* {
+  box-sizing: border-box;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  color: #263445;
+}
 
-    body {
-      margin: 0;
-      padding: 18px;
-      background: #eef2f7;
-      font-family: Arial, sans-serif;
-      color: #172b4d;
-    }
+header {
+  background: #164b85;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  border-bottom: 5px solid #d9272e;
+}
 
-    .container {
-      max-width: 520px;
-      margin: auto;
-      padding: 20px;
-      background: white;
-      border-radius: 14px;
-      box-shadow: 0 3px 12px #0002;
-    }
+header h1 {
+  margin: 0;
+  font-size: 24px;
+}
 
-    h2 {
-      color: #164b85;
-      text-align: center;
-      margin-top: 0;
-    }
+header p {
+  margin: 7px 0 0;
+  font-size: 14px;
+}
 
-    .subtitulo {
-      text-align: center;
-      color: #666;
-      margin-bottom: 20px;
-    }
+.container {
+  width: 100%;
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 15px;
+}
 
-    #leitor {
-      width: 100%;
-      margin: 15px auto;
-    }
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 9px rgba(0,0,0,.09);
+  margin-bottom: 18px;
+}
 
-    #leitor video {
-      width: 100% !important;
-      border-radius: 10px;
-    }
+h2 {
+  color: #164b85;
+  margin-top: 0;
+  font-size: 20px;
+}
 
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 10px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+label {
+  display: block;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  font-weight: bold;
+  font-size: 14px;
+}
 
-    button:disabled {
-      opacity: .5;
-    }
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 16px;
+  background: white;
+}
 
-    .azul {
-      background: #164b85;
-      color: white;
-    }
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .vermelho {
-      background: #b42318;
-      color: white;
-    }
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
 
-    .verde {
-      background: #167447;
-      color: white;
-    }
+.btn-principal {
+  background: #164b85;
+  color: white;
+  width: 100%;
+  margin-top: 17px;
+}
 
-    input {
-      width: 100%;
-      padding: 14px;
-      margin-top: 8px;
-      border: 1px solid #bbb;
-      border-radius: 8px;
-      font-size: 18px;
-    }
+.btn-vermelho {
+  background: #c92730;
+  color: white;
+}
 
-    .resultado {
-      display: none;
-      margin-top: 18px;
-      padding: 16px;
-      background: #f1f5f9;
-      border-radius: 9px;
-    }
+.btn-cinza {
+  background: #64748b;
+  color: white;
+}
 
-    .campo {
-      margin: 12px 0;
-      overflow-wrap: anywhere;
-    }
+.btn-verde {
+  background: #16834a;
+  color: white;
+}
 
-    .campo strong {
-      display: block;
-      color: #555;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
+.btn-secundario {
+  background: #e7edf5;
+  color: #164b85;
+}
 
-    .mensagem {
-      text-align: center;
-      font-weight: bold;
-      margin-top: 14px;
-      overflow-wrap: anywhere;
-    }
+.linha-botoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
 
-    .erro {
-      color: #b42318;
-    }
+.linha-botoes button {
+  flex: 1;
+}
 
-    .sucesso {
-      color: #167447;
-    }
+#leitor {
+  width: 100%;
+  margin-top: 12px;
+}
 
-    .aviso {
-      color: #164b85;
-    }
-  </style>
+#leitor video {
+  border-radius: 8px;
+}
+
+.info-produto {
+  background: #edf5ff;
+  border-left: 5px solid #164b85;
+  padding: 13px;
+  margin-top: 14px;
+  border-radius: 5px;
+  display: none;
+}
+
+.info-produto strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.mensagem {
+  padding: 12px;
+  border-radius: 7px;
+  margin-top: 12px;
+  display: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.sucesso {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.erro {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.aviso {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.oculto {
+  display: none !important;
+}
+
+.usuario-topo {
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.menu {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.menu button {
+  flex: 1;
+  font-size: 13px;
+  padding: 11px 5px;
+}
+
+.registro {
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.registro strong {
+  color: #164b85;
+}
+
+.registro p {
+  margin: 5px 0;
+}
+
+#estadoConexao {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 10px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media (max-width: 420px) {
+  header h1 {
+    font-size: 20px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <div class="container">
+<header>
+  <h1>BAKLIZI</h1>
+  <p>CONTROLE DE BRIGADA DA VALIDADE</p>
+  <div id="usuarioTopo" class="usuario-topo"></div>
+</header>
 
-    <h2>LEITOR EAN BAKLIZI</h2>
+<div class="container">
 
-    <div class="subtitulo">
-      Consulta de produtos cadastrados
+  <!-- LOGIN -->
+
+  <section id="telaLogin" class="card">
+    <h2>ACESSO AO SISTEMA</h2>
+
+    <label for="login">Usuário</label>
+    <input id="login" autocomplete="username" placeholder="Digite seu usuário">
+
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha">
+
+    <button class="btn-principal" id="btnLogin" onclick="fazerLogin()">
+      ENTRAR
+    </button>
+
+    <div id="mensagemLogin" class="mensagem"></div>
+    <div id="estadoConexao">Conectando ao sistema...</div>
+  </section>
+
+  <!-- SISTEMA -->
+
+  <section id="telaSistema" class="oculto">
+
+    <div class="menu">
+      <button class="btn-secundario" onclick="mostrarAba('abaRegistro')">
+        REGISTRAR
+      </button>
+
+      <button id="btnAdmin" class="btn-secundario oculto" onclick="mostrarAba('abaAdmin')">
+        ADMINISTRAÇÃO
+      </button>
+
+      <button class="btn-vermelho" onclick="sair()">
+        SAIR
+      </button>
     </div>
 
-    <button
-      class="azul"
-      id="btnAbrir"
-      onclick="iniciarLeitor()">
-      ABRIR CÂMERA
-    </button>
+    <!-- REGISTRO -->
 
-    <div id="leitor"></div>
+    <div id="abaRegistro" class="card">
+      <h2>REGISTRAR PRODUTO</h2>
 
-    <button
-      class="vermelho"
-      onclick="pararLeitor()">
-      FECHAR CÂMERA
-    </button>
+      <label for="ean">Código EAN</label>
+      <input id="ean" inputmode="numeric" maxlength="14" placeholder="Leia ou digite o código">
 
-    <label>
-      <strong>Digite o código EAN:</strong>
-    </label>
-
-    <input
-      id="ean"
-      type="text"
-      inputmode="numeric"
-      placeholder="Digite ou leia o código">
-
-    <button
-      class="verde"
-      onclick="consultarProduto()">
-      CONSULTAR PRODUTO
-    </button>
-
-    <div id="mensagem" class="mensagem"></div>
-
-    <div id="resultado" class="resultado">
-
-      <h3>RESULTADO DA CONSULTA</h3>
-
-      <div class="campo">
-        <strong>EAN</strong>
-        <span id="rEan"></span>
+      <div class="linha-botoes">
+        <button class="btn-principal" onclick="consultarProduto()">
+          CONSULTAR EAN
+        </button>
+        <button class="btn-secundario" onclick="abrirLeitor()">
+          CÂMERA
+        </button>
       </div>
 
-      <div class="campo">
-        <strong>ID DO PRODUTO</strong>
-        <span id="rId"></span>
+      <div id="leitor" class="oculto"></div>
+
+      <div id="produtoEncontrado" class="info-produto">
+        <strong>PRODUTO ENCONTRADO</strong>
+        <span id="descricaoProduto"></span>
       </div>
 
-      <div class="campo">
-        <strong>DESCRIÇÃO</strong>
-        <span id="rDescricao"></span>
+      <label for="quantidade">Quantidade de itens</label>
+      <input id="quantidade" type="number" min="1" step="1" placeholder="Ex.: 5">
+
+      <label for="dataVencimento">Data de vencimento</label>
+      <input id="dataVencimento" type="date">
+
+      <label for="local">Local do produto (opcional)</label>
+      <input id="local" placeholder="Ex.: Gôndola, depósito, geladeira">
+
+      <button class="btn-verde" style="width:100%; margin-top:18px" onclick="registrarProduto()">
+        REGISTRAR VALIDADE
+      </button>
+
+      <div id="mensagemRegistro" class="mensagem"></div>
+    </div>
+
+    <!-- ADMINISTRAÇÃO -->
+
+    <div id="abaAdmin" class="oculto">
+
+      <div class="card">
+        <h2>CADASTRAR COLABORADOR</h2>
+
+        <label for="novoNome">Nome</label>
+        <input id="novoNome" placeholder="Nome completo">
+
+        <label for="novoLogin">Login</label>
+        <input id="novoLogin" placeholder="Mínimo 4 caracteres">
+
+        <label for="novaSenha">Senha inicial</label>
+        <input id="novaSenha" type="password" placeholder="Mínimo 10 caracteres">
+
+        <label for="novoPerfil">Perfil de acesso</label>
+        <select id="novoPerfil">
+          <option value="COLABORADOR">COLABORADOR</option>
+          <option value="ADMIN">ADMINISTRADOR</option>
+        </select>
+
+        <button class="btn-principal" onclick="cadastrarColaborador()">
+          CADASTRAR USUÁRIO
+        </button>
+
+        <div id="mensagemUsuario" class="mensagem"></div>
       </div>
 
-      <div class="campo">
-        <strong>STATUS DO CADASTRO</strong>
-        <span id="rStatus"></span>
-      </div>
+      <div class="card">
+        <h2>REGISTROS DE VALIDADE</h2>
 
-      <div class="campo">
-        <strong>OBSERVAÇÃO</strong>
-        <span id="rObservacao"></span>
+        <button class="btn-principal" onclick="carregarRegistros()">
+          ATUALIZAR REGISTROS
+        </button>
+
+        <div id="listaRegistros"></div>
       </div>
 
     </div>
 
-  </div>
+  </section>
 
-  <script>
+</div>
 
-    const API_URL =
-      "https://script.google.com/macros/s/AKfycby1nab4cnqWImn3K0kAUZjvcnpN8TWF1YdjHzLln7fjlbneMu8gbpFvfnSCvvFhy1dZ/exec";
+<footer>
+  SUPERMERCADO BAKLIZI | CONTROLE INTERNO
+</footer>
 
-    let leitor = null;
-    let lendo = false;
-    let consultando = false;
+<!-- PONTE DE COMUNICAÇÃO -->
 
-    function mensagem(texto, tipo) {
-      const el = document.getElementById("mensagem");
-      el.textContent = texto;
-      el.className = "mensagem " + (tipo || "aviso");
+<iframe
+  id="bridgeFrame"
+  title="Comunicação com o sistema"
+  src="https://script.google.com/macros/s/AKfycby1nab4cnqWImn3K0kAUZjvcnpN8TWF1YdjHzLln7fjlbneMu8gbpFvfnSCvvFhy1dZ/exec"
+  style="display:none">
+</iframe>
+
+<script>
+'use strict';
+
+// ==================================================
+// CONFIGURAÇÃO
+// ==================================================
+
+const bridgeFrame = document.getElementById('bridgeFrame');
+
+let bridgePronta = false;
+let usuarioAtual = null;
+let tokenSessao = null;
+let leitor = null;
+let produtoAtual = null;
+let chamadasPendentes = {};
+
+// ==================================================
+// COMUNICAÇÃO COM APPS SCRIPT
+// ==================================================
+
+window.addEventListener('message', function(evento) {
+
+  if (evento.source !== bridgeFrame.contentWindow) return;
+
+  const dados = evento.data;
+
+  if (!dados) return;
+
+  if (dados.tipo === 'BAKLIZI_BRIDGE_PRONTA') {
+    bridgePronta = true;
+
+    document.getElementById('estadoConexao').textContent =
+      'Sistema conectado. Faça seu login.';
+
+    return;
+  }
+
+  if (!dados.id || !chamadasPendentes[dados.id]) return;
+
+  const chamada = chamadasPendentes[dados.id];
+
+  clearTimeout(chamada.temporizador);
+  delete chamadasPendentes[dados.id];
+
+  if (dados.sucesso) {
+    chamada.resolve(dados.resultado);
+  } else {
+    chamada.reject(new Error(dados.mensagem || 'Erro na operação.'));
+  }
+});
+
+function chamarAPI(acao, argumentos) {
+
+  return new Promise(function(resolve, reject) {
+
+    if (!bridgePronta) {
+      reject(new Error('Comunicação ainda não está pronta. Atualize a página.'));
+      return;
     }
 
-    // ABRIR CÂMERA
-    async function iniciarLeitor() {
+    const id = 'req_' + Date.now() + '_' +
+      Math.random().toString(36).substring(2, 10);
 
-      if (lendo) return;
+    const temporizador = setTimeout(function() {
+      delete chamadasPendentes[id];
+      reject(new Error('Tempo de resposta excedido. Tente novamente.'));
+    }, 30000);
 
-      if (!window.Html5Qrcode) {
-        mensagem("Biblioteca do leitor não carregada.", "erro");
-        return;
-      }
+    chamadasPendentes[id] = {
+      resolve: resolve,
+      reject: reject,
+      temporizador: temporizador
+    };
 
-      const botao = document.getElementById("btnAbrir");
-      botao.disabled = true;
+    bridgeFrame.contentWindow.postMessage({
+      tipo: 'BAKLIZI_BRIDGE',
+      id: id,
+      acao: acao,
+      argumentos: argumentos || []
+    }, '*');
 
-      mensagem("Procurando câmeras disponíveis...", "aviso");
+  });
+}
 
-      try {
+// ==================================================
+// MENSAGENS
+// ==================================================
 
-        const cameras = await Html5Qrcode.getCameras();
+function mostrarMensagem(id, texto, tipo) {
+  const elemento = document.getElementById(id);
 
-        if (!cameras || cameras.length === 0) {
-          throw new Error("Nenhuma câmera encontrada.");
+  elemento.textContent = texto;
+  elemento.className = 'mensagem ' + tipo;
+  elemento.style.display = 'block';
+}
+
+function esconderMensagem(id) {
+  const elemento = document.getElementById(id);
+  elemento.style.display = 'none';
+}
+
+// ==================================================
+// LOGIN
+// ==================================================
+
+async function fazerLogin() {
+
+  esconderMensagem('mensagemLogin');
+
+  const login = document.getElementById('login').value.trim();
+  const senha = document.getElementById('senha').value;
+
+  if (!login || !senha) {
+    mostrarMensagem('mensagemLogin', 'Informe usuário e senha.', 'erro');
+    return;
+  }
+
+  const botao = document.getElementById('btnLogin');
+  botao.disabled = true;
+  botao.textContent = 'AGUARDE...';
+
+  try {
+
+    const resposta = await chamarAPI('login', [login, senha]);
+
+    if (!resposta.sucesso) {
+      mostrarMensagem('mensagemLogin', resposta.mensagem, 'erro');
+      return;
+    }
+
+    tokenSessao = resposta.token;
+    usuarioAtual = resposta.usuario;
+
+    document.getElementById('senha').value = '';
+    document.getElementById('telaLogin').classList.add('oculto');
+    document.getElementById('telaSistema').classList.remove('oculto');
+
+    document.getElementById('usuarioTopo').textContent =
+      usuarioAtual.nome + ' | ' + usuarioAtual.loja +
+      ' | ' + usuarioAtual.perfil;
+
+    if (usuarioAtual.perfil === 'ADMIN') {
+      document.getElementById('btnAdmin').classList.remove('oculto');
+    } else {
+      document.getElementById('btnAdmin').classList.add('oculto');
+    }
+
+    mostrarAba('abaRegistro');
+
+  } catch (erro) {
+    mostrarMensagem('mensagemLogin', erro.message, 'erro');
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'ENTRAR';
+  }
+}
+
+// ==================================================
+// ABAS
+// ==================================================
+
+function mostrarAba(nome) {
+
+  document.getElementById('abaRegistro').classList.add('oculto');
+  document.getElementById('abaAdmin').classList.add('oculto');
+
+  if (nome === 'abaAdmin' && usuarioAtual.perfil !== 'ADMIN') {
+    mostrarAba('abaRegistro');
+    return;
+  }
+
+  document.getElementById(nome).classList.remove('oculto');
+}
+
+// ==================================================
+// CONSULTAR EAN
+// ==================================================
+
+async function consultarProduto() {
+
+  esconderMensagem('mensagemRegistro');
+
+  const ean = document.getElementById('ean').value.trim();
+
+  if (!ean) {
+    mostrarMensagem('mensagemRegistro', 'Leia ou digite um EAN.', 'erro');
+    return;
+  }
+
+  try {
+
+    produtoAtual = null;
+
+    document.getElementById('produtoEncontrado').style.display = 'none';
+
+    const produto = await chamarAPI(
+      'consultarEAN',
+      [tokenSessao, ean]
+    );
+
+    if (!produto.encontrado) {
+      mostrarMensagem(
+        'mensagemRegistro',
+        produto.mensagem || 'Produto não cadastrado.',
+        'erro'
+      );
+      return;
+    }
+
+    produtoAtual = produto;
+
+    document.getElementById('descricaoProduto').textContent =
+      produto.descricao;
+
+    document.getElementById('produtoEncontrado').style.display = 'block';
+
+    mostrarMensagem(
+      'mensagemRegistro',
+      'Produto localizado. Preencha quantidade e vencimento.',
+      'sucesso'
+    );
+
+  } catch (erro) {
+    mostrarMensagem('mensagemRegistro', erro.message, 'erro');
+  }
+}
+
+// ==================================================
+// CÂMERA
+// ==================================================
+
+async function abrirLeitor() {
+
+  const area = document.getElementById('leitor');
+
+  area.classList.remove('oculto');
+
+  if (leitor) {
+    try {
+      await leitor.stop();
+    } catch (e) {}
+    leitor = null;
+  }
+
+  if (typeof Html5Qrcode === 'undefined') {
+    mostrarMensagem(
+      'mensagemRegistro',
+      'Não foi possível carregar o leitor de códigos.',
+      'erro'
+    );
+    return;
+  }
+
+  leitor = new Html5Qrcode('leitor');
+
+  try {
+
+    await leitor.start(
+      { facingMode: 'environment' },
+      {
+        fps: 12,
+        qrbox: { width: 280, height: 130 },
+        aspectRatio: 1.8,
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E
+        ]
+      },
+      async function(codigo) {
+
+        document.getElementById('ean').value = codigo;
+
+        await pararLeitor();
+
+        consultarProduto();
+
+      },
+      function() {}
+    );
+
+  } catch (erro) {
+
+    mostrarMensagem(
+      'mensagemRegistro',
+      'Não foi possível abrir a câmera. Verifique a permissão do navegador.',
+      'erro'
+    );
+
+  }
+}
+
+async function pararLeitor() {
+
+  if (!leitor) return;
+
+  try {
+    await leitor.stop();
+    await leitor.clear();
+  } catch (erro) {}
+
+  leitor = null;
+  document.getElementById('leitor').classList.add('oculto');
+}
+
+// ==================================================
+// REGISTRAR VALIDADE
+// ==================================================
+
+async function registrarProduto() {
+
+  esconderMensagem('mensagemRegistro');
+
+  if (!produtoAtual) {
+    mostrarMensagem(
+      'mensagemRegistro',
+      'Primeiro consulte um produto cadastrado.',
+      'erro'
+    );
+    return;
+  }
+
+  const quantidade = document.getElementById('quantidade').value;
+  const dataVencimento = document.getElementById('dataVencimento').value;
+  const local = document.getElementById('local').value.trim();
+
+  if (!quantidade || Number(quantidade) <= 0) {
+    mostrarMensagem('mensagemRegistro', 'Informe uma quantidade válida.', 'erro');
+    return;
+  }
+
+  if (!dataVencimento) {
+    mostrarMensagem('mensagemRegistro', 'Informe a data de vencimento.', 'erro');
+    return;
+  }
+
+  try {
+
+    const resposta = await chamarAPI(
+      'registrarValidade',
+      [
+        tokenSessao,
+        {
+          ean: produtoAtual.ean,
+          quantidade: quantidade,
+          dataVencimento: dataVencimento,
+          local: local
         }
+      ]
+    );
 
-        // Prioriza câmera traseira.
-        // Caso o nome não seja identificado, utiliza a última câmera.
-        const camera =
-          cameras.find(c =>
-            /back|rear|traseira|environment/i.test(c.label)
-          ) || cameras[cameras.length - 1];
+    mostrarMensagem(
+      'mensagemRegistro',
+      resposta.mensagem,
+      'sucesso'
+    );
 
-        leitor = new Html5Qrcode("leitor");
+    document.getElementById('ean').value = '';
+    document.getElementById('quantidade').value = '';
+    document.getElementById('dataVencimento').value = '';
+    document.getElementById('local').value = '';
 
-        await leitor.start(
-          camera.id,
-          {
-            fps: 12,
-            qrbox: {
-              width: 300,
-              height: 140
-            }
-          },
+    document.getElementById('produtoEncontrado').style.display = 'none';
 
-          codigo => {
+    produtoAtual = null;
 
-            if (!lendo) return;
+  } catch (erro) {
+    mostrarMensagem('mensagemRegistro', erro.message, 'erro');
+  }
+}
 
-            lendo = false;
+// ==================================================
+// CADASTRAR COLABORADOR
+// ==================================================
 
-            document.getElementById("ean").value = codigo;
+async function cadastrarColaborador() {
 
-            pararLeitor();
+  esconderMensagem('mensagemUsuario');
 
-            consultarProduto();
+  const dados = {
+    nome: document.getElementById('novoNome').value.trim(),
+    login: document.getElementById('novoLogin').value.trim(),
+    senha: document.getElementById('novaSenha').value,
+    perfil: document.getElementById('novoPerfil').value
+  };
 
-          },
+  if (!dados.nome || !dados.login || !dados.senha) {
+    mostrarMensagem(
+      'mensagemUsuario',
+      'Preencha todos os campos.',
+      'erro'
+    );
+    return;
+  }
 
-          () => {}
+  try {
 
-        );
+    const resposta = await chamarAPI(
+      'cadastrarUsuario',
+      [tokenSessao, dados]
+    );
 
-        lendo = true;
+    mostrarMensagem(
+      'mensagemUsuario',
+      resposta.mensagem,
+      'sucesso'
+    );
 
-        mensagem(
-          "CÂMERA ATIVA. Aponte para o código EAN.",
-          "sucesso"
-        );
+    document.getElementById('novoNome').value = '';
+    document.getElementById('novoLogin').value = '';
+    document.getElementById('novaSenha').value = '';
 
-      } catch (erro) {
+  } catch (erro) {
+    mostrarMensagem('mensagemUsuario', erro.message, 'erro');
+  }
+}
 
-        leitor = null;
-        lendo = false;
+// ==================================================
+// LISTAR REGISTROS
+// ==================================================
 
-        mensagem(
-          "Erro ao abrir câmera: " + erro.message,
-          "erro"
-        );
+async function carregarRegistros() {
 
-      } finally {
+  const lista = document.getElementById('listaRegistros');
 
-        botao.disabled = false;
+  lista.innerHTML = '<p>Carregando registros...</p>';
 
-      }
+  try {
+
+    const registros = await chamarAPI(
+      'listarRegistros',
+      [tokenSessao]
+    );
+
+    if (!registros.length) {
+      lista.innerHTML = '<p>Nenhum registro encontrado.</p>';
+      return;
     }
 
-    // FECHAR CÂMERA
-    async function pararLeitor() {
+    lista.innerHTML = '';
 
-      if (!leitor) return;
+    registros.reverse().forEach(function(item) {
 
-      const atual = leitor;
-      leitor = null;
-      lendo = false;
+      const bloco = document.createElement('div');
+      bloco.className = 'registro';
 
-      try {
-        await atual.stop();
-        atual.clear();
-      } catch (erro) {
-        console.log(erro);
-      }
+      const vencimento = item.dataVencimento.split('-').reverse().join('/');
 
-    }
+      const titulo = document.createElement('strong');
+      titulo.textContent = item.descricao;
 
-    // CONSULTAR PRODUTO
-    async function consultarProduto() {
+      const p1 = document.createElement('p');
+      p1.textContent = 'EAN: ' + item.ean;
 
-      if (consultando) return;
+      const p2 = document.createElement('p');
+      p2.textContent = 'Quantidade: ' + item.quantidade;
 
-      const codigo = document
-        .getElementById("ean")
-        .value
-        .trim();
+      const p3 = document.createElement('p');
+      p3.textContent = 'Vencimento: ' + vencimento;
 
-      if (!codigo) {
-        mensagem("Informe ou leia um código EAN.", "erro");
-        return;
-      }
+      const p4 = document.createElement('p');
+      p4.textContent = 'Registrado por: ' + item.usuario;
 
-      consultando = true;
+      const p5 = document.createElement('p');
+      p5.textContent = 'Local: ' + (item.local || 'Não informado');
 
-      document.getElementById("resultado").style.display = "none";
+      bloco.append(titulo, p1, p2, p3, p4, p5);
+      lista.appendChild(bloco);
 
-      mensagem("Consultando planilha...", "aviso");
+    });
 
-      try {
+  } catch (erro) {
+    lista.textContent = erro.message;
+  }
+}
 
-        const callback =
-          "retornoEAN_" + Date.now();
+// ==================================================
+// SAIR
+// ==================================================
 
-        const dados = await consultarJSONP(codigo, callback);
+async function sair() {
 
-        exibirResultado(dados);
+  await pararLeitor();
 
-      } catch (erro) {
+  try {
+    await chamarAPI('logout', [tokenSessao]);
+  } catch (erro) {}
 
-        mensagem(
-          "Falha na comunicação com a planilha: " + erro.message,
-          "erro"
-        );
+  tokenSessao = null;
+  usuarioAtual = null;
+  produtoAtual = null;
 
-      } finally {
+  document.getElementById('telaSistema').classList.add('oculto');
+  document.getElementById('telaLogin').classList.remove('oculto');
+  document.getElementById('usuarioTopo').textContent = '';
+  document.getElementById('login').value = '';
+  document.getElementById('senha').value = '';
 
-        consultando = false;
+  document.getElementById('btnAdmin').classList.add('oculto');
 
-      }
+}
 
-    }
+// ==================================================
+// INICIALIZAÇÃO
+// ==================================================
 
-    // COMUNICAÇÃO COM APPS SCRIPT POR JSONP
-    function consultarJSONP(codigo, callback) {
+document.getElementById('ean').addEventListener('keydown', function(evento) {
+  if (evento.key === 'Enter') consultarProduto();
+});
 
-      return new Promise((resolve, reject) => {
+document.getElementById('senha').addEventListener('keydown', function(evento) {
+  if (evento.key === 'Enter') fazerLogin();
+});
 
-        const script = document.createElement("script");
-
-        const tempoLimite = setTimeout(() => {
-          limpar();
-          reject(new Error("Tempo de resposta esgotado."));
-        }, 20000);
-
-        function limpar() {
-          clearTimeout(tempoLimite);
-          script.remove();
-          delete window[callback];
-        }
-
-        window[callback] = dados => {
-          limpar();
-          resolve(dados);
-        };
-
-        script.onerror = () => {
-          limpar();
-          reject(new Error("Não foi possível acessar o Apps Script."));
-        };
-
-        script.src =
-          API_URL +
-          "?ean=" + encodeURIComponent(codigo) +
-          "&callback=" + encodeURIComponent(callback);
-
-        document.body.appendChild(script);
-
-      });
-
-    }
-
-    // EXIBIR RESULTADO
-    function exibirResultado(dados) {
-
-      const resultado = document.getElementById("resultado");
-
-      if (!dados.encontrado) {
-
-        resultado.style.display = "none";
-
-        mensagem(
-          dados.mensagem || "PRODUTO NÃO CADASTRADO",
-          "erro"
-        );
-
-        return;
-      }
-
-      document.getElementById("rEan").textContent =
-        dados.ean || "";
-
-      document.getElementById("rId").textContent =
-        dados.id || "";
-
-      document.getElementById("rDescricao").textContent =
-        dados.descricao || "";
-
-      document.getElementById("rStatus").textContent =
-        dados.status || "";
-
-      document.getElementById("rObservacao").textContent =
-        dados.observacao || "";
-
-      resultado.style.display = "block";
-
-      mensagem("PRODUTO ENCONTRADO!", "sucesso");
-
-    }
-
-  </script>
+</script>
 
 </body>
 </html>
